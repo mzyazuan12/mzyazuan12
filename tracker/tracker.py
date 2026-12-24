@@ -1,13 +1,14 @@
-"""Draws the commit tracker on my profile from GitHub's public API.
+"""Draws the activity tracker on my profile from GitHub's API.
 
-    python3 tracker/tracker.py out/
+    GITHUB_TOKEN=... python3 tracker/tracker.py out/
 
-Counts commits by USER on the default branch of every public repository they own
-(forks left out), plus commits merged into other people's repositories. If any
-request fails it stops, so the last good picture stays up.
+The totals and blocks are GitHub's own daily contribution counts, which include
+private repositories as plain numbers because that is switched on for my profile.
+The list underneath shows public commits only. If any request fails it stops, so
+the last good picture stays up.
 """
 import json, os, sys, time, urllib.error, urllib.parse, urllib.request
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from xml.sax.saxutils import escape
 from zoneinfo import ZoneInfo
@@ -46,6 +47,17 @@ def pages(path, **query):
         if len(rows) < 100:
             return
         page += 1
+
+
+def calendar():
+    query = 'query($u:String!){user(login:$u){contributionsCollection{restrictedContributionsCount contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}}}'
+    ask = urllib.request.Request('https://api.github.com/graphql', json.dumps({'query': query, 'variables': {'u': USER}}).encode(),
+                                 {'Authorization': 'Bearer ' + os.environ['GITHUB_TOKEN'], 'User-Agent': 'profile-commit-tracker'})
+    with urllib.request.urlopen(ask, timeout=30) as r:
+        found = json.load(r)['data']['user']['contributionsCollection']
+    print(found['contributionCalendar']['totalContributions'], 'contributions,', found['restrictedContributionsCount'], 'of them private')
+    days = {date.fromisoformat(d['date']): d['contributionCount'] for w in found['contributionCalendar']['weeks'] for d in w['contributionDays']}
+    return found['contributionCalendar']['totalContributions'], days
 
 
 def collect(now):
@@ -166,55 +178,51 @@ def ago(at, now):
     return at.strftime('%-d %b %-I:%M %p')
 
 
-def draw(commits, now, small=False):
+def draw(commits, total, per_day, now, small=False):
     today = now.date()
-    year = [c for c in commits if c['at'].date() > today - timedelta(days=365)]
-    per_day = {}
-    for c in year:
-        per_day[c['at'].date()] = per_day.get(c['at'].date(), 0) + 1
     week = sum(n for d, n in per_day.items() if d > today - timedelta(days=7))
     best = max(per_day, key=lambda d: (per_day[d], d), default=today)
     stats = [('Today', per_day.get(today, 0)), ('Last 7 days', week), (f'Best day, {best.strftime("%-d %b")}', per_day.get(best, 0))]
     p = Picture()
-    W, H, pad, small_text = (640, 984, 26, 25) if small else (1200, 890, 34, 23)
+    W, H, pad, size = (640, 660, 24, 24) if small else (1200, 484, 30, 21)
     soft, out = '#a3a3a3', []
 
-    number, end = p.roll(pad - 6, 170 if small else 196, len(year), 190 if small else 215)
-    clip = f'<clipPath id="c"><rect width="{W}" height="{186 if small else 212}"/></clipPath>'
+    number, _ = p.roll(pad - 4, 122 if small else 132, total, 134 if small else 148)
+    clip = f'<clipPath id="c"><rect width="{W}" height="{133 if small else 143}"/></clipPath>'
     out.append(f'<g clip-path="url(#c)" fill="#fff">{number}</g>')
-    out.append(p.text(pad, 222 if small else 250, 'public commits in the last 12 months', small_text, soft))
+    for i, text in enumerate(('contributions in the last', '12 months, private included')):
+        out.append(p.text(pad, (166 if small else 176) + i * (size + 6), text, size, soft))
+    for i, (name, n) in enumerate(stats):
+        if small:
+            x, y = W - pad, 58 + i * 48
+            out.append(p.text(x, y, f'{n:,}', 34, '#ff9a63' if i == 0 else '#fff', end=True) + p.text(x - 74, y, name, 22, soft, end=True))
+        else:
+            y = 252 + i * 35
+            out.append(p.text(pad + 64, y, f'{n:,}', 28, '#ff9a63' if i == 0 else '#fff', end=True) + p.text(pad + 82, y, name, size, soft))
     if small:
-        for i, (name, n) in enumerate(stats):
-            x = pad + [0, 170, 370][i]
-            out.append(p.text(x, 300, f'{n:,}', 50, '#ff9a63' if i == 0 else '#fff') + p.text(x, 334, name, 22, soft))
-        grid = skyline(per_day, today, 146, 480, (25.6, 3.6), (-17, 9.4), 100)
-        rows, first, step = 3, 716, 80
+        grid = skyline(per_day, today, 142, 310, (25.6, 3.2), (-16.5, 9), 84)
+        rows, first, step = 2, 508, 72
     else:
-        for i, (name, n) in enumerate(stats):
-            y = 84 + i * 62
-            out.append(p.text(W - pad, y, f'{n:,}', 46, '#ff9a63' if i == 0 else '#fff', end=True) + p.text(W - pad - 110, y, name, small_text, soft, end=True))
-        grid = skyline(per_day, today, 214, 424, (53.5, 6.2), (-26, 14.5), 150)
-        rows, first, step = 4, 712, 36
+        grid = skyline(per_day, today, 510, 154, (36.2, 4.1), (-19, 10.6), 104)
+        rows, first, step = 3, 372, 31
     flat, bars, months, ring = grid
-    caption = f'The last {WEEKS} weeks, a block a day. Taller means more commits.'
-    out.append(p.text(pad, 392 if small else 330, caption, 21, '#8a8a8a'))
     out.append(f'<path fill="#191b1f" d="{flat}"/>')
-    out.append(f'<ellipse class="ring" cx="{ring[0]:.1f}" cy="{ring[1]:.1f}" rx="{34 if small else 62}" ry="{17 if small else 30}" style="transform-origin:{ring[0]:.0f}px {ring[1]:.0f}px"/>')
+    out.append(f'<ellipse class="ring" cx="{ring[0]:.1f}" cy="{ring[1]:.1f}" rx="{32 if small else 42}" ry="{16 if small else 21}" style="transform-origin:{ring[0]:.0f}px {ring[1]:.0f}px"/>')
     out.append(bars)
-    for i, (x, y, name) in enumerate(months):
-        out.append(p.text(x - 4, y + 28, name, 20, '#8a8a8a'))
+    for x, y, name in months:
+        out.append(p.text(x - 4, y + 25, name, 19, '#8a8a8a'))
     for i, c in enumerate(commits[:rows]):
         y, late = first + i * step, f'style="animation-delay:{.9 + .12 * i:.2f}s"'
         if small:
-            line = (p.text(pad, y, fit(c['repo'], 25, 330), 25, '#78b0ff') + p.text(W - pad, y, ago(c['at'], now), 21, soft, end=True)
-                    + p.text(pad, y + 32, fit(c['text'], 25, W - 2 * pad), 25))
+            line = (p.text(pad, y, fit(c['repo'], 24, 340), 24, '#78b0ff') + p.text(W - pad, y, ago(c['at'], now), 20, soft, end=True)
+                    + p.text(pad, y + 30, fit(c['text'], 24, W - 2 * pad), 24))
         else:
-            line = (p.text(pad, y, ago(c['at'], now), 21, soft) + p.text(pad + 206, y, fit(c['repo'], 21, 250), 21, '#78b0ff')
-                    + p.text(pad + 476, y, fit(c['text'], 21, W - 2 * pad - 476), 21))
+            line = (p.text(pad, y, ago(c['at'], now), 20, soft) + p.text(pad + 206, y, fit(c['repo'], 20, 250), 20, '#78b0ff')
+                    + p.text(pad + 476, y, fit(c['text'], 20, W - 2 * pad - 476), 20))
         out.append(f'<g class="line" {late}>{line}</g>')
-    out.append(p.text(pad, H - 26, f'Last checked {now.strftime("%-d %b %Y, %-I:%M %p")} Texas time', 20 if small else 19, '#8a8a8a'))
+    out.append(p.text(pad, H - 18, f'Latest public commits. Checked {now.strftime("%-d %b, %-I:%M %p")} Texas time.', 19 if small else 18, '#8a8a8a'))
 
-    label = escape(f'{len(year):,} public commits in the last 12 months, {stats[0][1]} today, {week} in the last 7 days', {'"': '&quot;'})
+    label = escape(f'{total:,} contributions in the last 12 months, private included, {stats[0][1]} today, {week} in the last 7 days', {'"': '&quot;'})
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" role="img" aria-label="{label}"><defs>{p.defs()}{clip}</defs><style>
 .roll{{animation:roll 2.6s {EASE} backwards}}@keyframes roll{{from{{transform:translateY(calc(-1*var(--y)))}}}}
 .in{{animation:in 1.6s 1s backwards}}@keyframes in{{from{{opacity:0}}}}
@@ -230,9 +238,10 @@ if __name__ == '__main__':
     commits = collect(now)
     if not commits:
         sys.exit('No commits came back, keeping the last picture.')
+    total, per_day = calendar()
     out.mkdir(parents=True, exist_ok=True)
     for name, small in (('commits', False), ('commits-small', True)):
-        svg = draw(commits, now, small)
+        svg = draw(commits, total, per_day, now, small)
         (out / f'{name}.svg').write_text(svg)
         # For people who turned motion off.
         (out / f'{name}-still.svg').write_text(svg.replace('</style>', '*{animation:none!important}.ring{display:none}</style>'))
