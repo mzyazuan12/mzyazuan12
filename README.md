@@ -11,4 +11,6 @@ I'm a junior at Texas A&M studying computer science with a minor in mathematics.
 
 Mostly Python, TypeScript and Swift.
 
+[![GitHub Commits Badge](https://ghcommits.com/api/badge/mzyazuan12.svg)](https://ghcommits.com/u/mzyazuan12)
+
 I'm looking for a software or machine learning internship for summer 2027. The best way to reach me is zayan.tariq@tamu.edu
