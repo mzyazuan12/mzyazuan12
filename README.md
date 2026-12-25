@@ -11,13 +11,16 @@ I'm a junior at Texas A&M studying computer science with a minor in mathematics.
 </picture></a>
 </p>
 
-<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/ren-still.webp"><img src="assets/ren.webp" width="33.33%" alt="Ren, a 3D character with lilac hair, looking around and smiling. Alpha"></picture><a href="https://github.com/mzyazuan12/digital-fly-learns-to-play-my-game"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/fly-still.webp"><img src="assets/fly.webp" width="33.33%" alt="Digital fly: a see-through fruit fly with its real neurons lit up inside"></picture></a><a href="https://github.com/mzyazuan12/glide"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/glide-still.webp"><img src="assets/glide.webp" width="33.33%" alt="Glide: a turning yellow pointer"></picture></a></p>
+<p><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/ren-still.webp"><img src="assets/ren.webp" width="33.33%" alt="Ren, a 3D character with lilac hair, looking around and smiling. Alpha"></picture><a href="https://github.com/mzyazuan12/digital-fruit-fly"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/fly-still.webp"><img src="assets/fly.webp" width="33.33%" alt="Digital fly: a see-through fruit fly with its real neurons lit up inside"></picture></a><a href="https://github.com/mzyazuan12/glide"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/glide-still.webp"><img src="assets/glide.webp" width="33.33%" alt="Glide: a turning yellow pointer"></picture></a></p>
 
 | Project | What it is |
 |---|---|
 | Ren (alpha) | An AI assistant who lives on your Mac, talks with you and does the work in your real apps. Still in alpha and not public yet |
-| [Digital fly](https://github.com/mzyazuan12/digital-fly-learns-to-play-my-game) | A fruit fly simulated from its real wiring diagram: 166,700 neurons connected to a body in a physics engine |
+| [Digital fly](https://github.com/mzyazuan12/digital-fruit-fly) | A fruit fly simulated from its real wiring diagram: 166,700 neurons connected to a body in a physics engine |
 | [Glide](https://github.com/mzyazuan12/glide) | A Mac app that lets an AI model use your computer while you watch and talk to it |
+| [Openedit](https://github.com/mzyazuan12/openedit) | A free, open-source desktop video editor with a multi-track timeline, effects, captions and AI tools that run on your own computer |
+| [ren3d](https://github.com/mzyazuan12/ren3d) | A 3D engine written from scratch: an AI agent describes a shape, and the engine builds, labels and cuts it open |
+| [Reelay](https://github.com/mzyazuan12/reelay) | Send an Instagram reel to your Claude, and it installs the skill the reel shows |
 | [Kuro](https://github.com/mzyazuan12/Kuro) | A study workspace that turns a topic into a narrated video lesson, flashcards or a practice exam |
 | [Node](https://github.com/mzyazuan12/Node) | Turns Reddit feedback into pull requests, built at TAMUhack 2026 |
 | [Beef value chain](https://github.com/mzyazuan12/BVC) | Forecasting US cow-calf revenue with time series models and machine learning |
