@@ -25,7 +25,7 @@ I'm a junior at Texas A&M studying computer science with a minor in mathematics.
 | [Node](https://github.com/mzyazuan12/Node) | Turns Reddit feedback into pull requests, built at TAMUhack 2026 |
 | [Beef value chain](https://github.com/mzyazuan12/BVC) | Forecasting US cow-calf revenue with time series models and machine learning |
 
-Mostly Python, TypeScript and Swift.
+Mostly Python, TypeScript, JS, C++, and Swift.
 
 <p><picture>
 <source media="(prefers-reduced-motion: reduce) and (max-width: 640px)" srcset="assets/tools-small-still.svg">
